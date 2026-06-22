@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: notes-app
+  labels:
+    app: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        - name: install-deps
+          image: python:3.12-slim
+          command:
+            - sh
+            - -c
+            - pip install --no-cache-dir -r /src/requirements.txt --target /deps
+          volumeMounts:
+            - name: app-src
+              mountPath: /src
+            - name: deps
+              mountPath: /deps
+      containers:
+        - name: backend
+          image: python:3.12-slim
+          command:
+            - sh
+            - -c
+            - |
+              apt-get update && apt-get install -y --no-install-recommends libpq5 \
+                && rm -rf /var/lib/apt/lists/* \
+                && export PYTHONPATH=/deps \
+                && exec python -m uvicorn main:app --host 0.0.0.0 --port 8000
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: postgresql://notes:notes@postgres:5432/notesdb
+            - name: PYTHONPATH
+              value: /deps
+          envFrom:
+            - secretRef:
+                name: backend-secret
+          volumeMounts:
+            - name: app-src
+              mountPath: /app
+            - name: deps
+              mountPath: /deps
+          workingDir: /app
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: app-src
+          configMap:
+            name: backend-source
+        - name: deps
+          emptyDir: {}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Notes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cloud Notes</h1>
+      <p class="subtitle">A cloud-native notes application on Kubernetes</p>
+    </header>
+
+    <section id="auth-section" class="card">
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Login</button>
+        <button id="tab-register" class="tab" type="button">Register</button>
+      </div>
+
+      <form id="login-form">
+        <label>Username <input type="text" id="login-username" required autocomplete="username"></label>
+        <label>Password <input type="password" id="login-password" required autocomplete="current-password"></label>
+        <button type="submit">Sign in</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <label>Username <input type="text" id="register-username" required autocomplete="username"></label>
+        <label>Password <input type="password" id="register-password" required minlength="6" autocomplete="new-password"></label>
+        <button type="submit">Create account</button>
+      </form>
+
+      <p id="auth-message" class="message" role="alert"></p>
+    </section>
+
+    <section id="notes-section" class="card hidden">
+      <div class="notes-header">
+        <h2>Your Notes</h2>
+        <button id="logout-btn" type="button" class="secondary">Logout</button>
+      </div>
+
+      <form id="note-form">
+        <label>Title <input type="text" id="note-title" required maxlength="200"></label>
+        <label>Content <textarea id="note-content" rows="4" maxlength="10000"></textarea></label>
+        <button type="submit">Add Note</button>
+      </form>
+
+      <p id="notes-message" class="message" role="alert"></p>
+      <ul id="notes-list"></ul>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
